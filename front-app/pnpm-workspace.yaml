@@ -1,0 +1,6 @@
+allowBuilds:
+  sharp: true
+
+overrides:
+  # Replace the vulnerable transitive version reported in GHSA-68fv-2mgg-jv7q.
+  source-map-js: 1.2.4

@@ -1,0 +1,23 @@
+{
+  "name": "front-app",
+  "version": "0.2.0",
+  "description": "Esta aplicacion esta echa para el restaurante Jhon´s Grill Backyard ubicado en Dallas, TX. Tendra la funcionalidad de ordenar comida online, ofrecera la posibilidad a los usuarios de crear cuentas y proximamente un sistema de rewards",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@headlessui/react": "^2.2.10",
+    "@heroicons/react": "^2.2.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
