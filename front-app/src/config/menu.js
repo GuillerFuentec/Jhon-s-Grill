@@ -4,7 +4,10 @@ const MENU_CACHE_KEY = 'restaurant_menu_cache';
 const CACHE_EXPIRY_KEY = 'restaurant_menu_expiry';
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
-export async function getCachedMenu(apiUrl = "/api/manifest.json") {
+export async function getCachedMenu(
+  apiUrl = "/api/manifest.json",
+  { signal } = {},
+) {
   const now = Date.now();
 
   // Check if we have cached data and it's not expired
@@ -22,7 +25,7 @@ export async function getCachedMenu(apiUrl = "/api/manifest.json") {
 
   // Fetch fresh data
   try {
-    const res = await fetch(apiUrl, { cache: "no-store" });
+    const res = await fetch(apiUrl, { cache: "no-store", signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const menuData = await res.json();
 
@@ -43,6 +46,7 @@ export async function getCachedMenu(apiUrl = "/api/manifest.json") {
 
     return menuData;
   } catch (error) {
+    if (signal?.aborted) throw error;
     console.error('Error fetching menu:', error);
     // If fetch fails and we have stale cache, return it
     if (cachedData) {
@@ -54,6 +58,28 @@ export async function getCachedMenu(apiUrl = "/api/manifest.json") {
     }
     throw error;
   }
+}
+
+export function getMenuVariants(item) {
+  if (Array.isArray(item?.variants)) {
+    return item.variants.map((variant) => ({
+      key: String(variant.id),
+      id: variant.id,
+      name: variant.name,
+      priceCents: variant.price_cents,
+    }));
+  }
+
+  return [
+    { key: "single", name: "Regular", price: item?.price?.single },
+    { key: "platter", name: "Platter", price: item?.price?.platter },
+  ]
+    .filter(({ price }) => Number.isFinite(price))
+    .map(({ key, name, price }) => ({
+      key,
+      name,
+      priceCents: Math.round(price * 100),
+    }));
 }
 
 export function clearMenuCache() {

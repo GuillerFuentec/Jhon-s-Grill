@@ -68,9 +68,9 @@ export function CartItemsList({
                     {item.description}
                   </p>
                 ) : null}
-                {item.variant ? (
+                {item.variantName ? (
                   <p className="mt-1 text-xs text-gray-400">
-                    {item.variant === "platter" ? "Platter" : "Regular"}
+                    {item.variantName}
                   </p>
                 ) : null}
                 <p className="mt-1 text-sm font-medium text-gray-900">

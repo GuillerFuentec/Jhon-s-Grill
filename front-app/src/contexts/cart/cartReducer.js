@@ -10,7 +10,7 @@ export const cartReducer = (state, action) => {
           ...state,
           items: state.items.map((item) =>
             item.cartKey === action.payload.cartKey
-              ? { ...item, quantity: item.quantity + 1 }
+              ? { ...item, ...action.payload, quantity: item.quantity + 1 }
               : item,
           ),
         };

@@ -21,7 +21,6 @@ import Image from "next/image";
 import { config } from "@/config/config.js";
 import Dropdown from "@/components/interactive_components/dropdown";
 import { useCart } from "@/contexts/cart/cartContext";
-import { useAuth } from "@/contexts/auth/authContext";
 
 export function AppNavbar() {
   const {
@@ -32,7 +31,6 @@ export function AppNavbar() {
     updateQuantity,
     decreaseQty,
   } = useCart();
-  const { isAuthenticated } = useAuth();
 
   return (
     <Disclosure
@@ -121,11 +119,9 @@ export function AppNavbar() {
                             <p className="text-sm text-gray-500 dark:text-gray-400">
                               ${(item.unitPrice || 0).toFixed(2)} each
                             </p>
-                            {item.variant ? (
+                            {item.variantName ? (
                               <p className="text-xs text-gray-400">
-                                {item.variant === "platter"
-                                  ? "Platter"
-                                  : "Regular"}
+                                {item.variantName}
                               </p>
                             ) : null}
                           </div>
@@ -176,10 +172,10 @@ export function AppNavbar() {
                           </span>
                         </div>
                         <a
-                          href={isAuthenticated ? "/checkout" : "/login"}
+                          href="/checkout/cart"
                           className="mt-2 block w-full text-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700"
                         >
-                          {isAuthenticated ? "Checkout" : "Login to Checkout"}
+                          View cart
                         </a>
                       </div>
                     </>

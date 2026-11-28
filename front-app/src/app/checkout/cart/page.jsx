@@ -8,7 +8,8 @@ import { CartEmptyState } from "@/components/Cart/CartEmptyState";
 import { CartItemsList } from "@/components/Cart/CartItemsList";
 import { CartSummary } from "@/components/Cart/CartSummary";
 import { CartRelatedProducts } from "@/components/Cart/CartRelatedProducts";
-import { getCachedMenu } from "@/config/menu";
+import { getMenu } from "@/app/service/menu_service";
+import { getMenuVariants } from "@/config/menu";
 
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -22,37 +23,38 @@ export default function CartPage() {
   const subtotal = getSubtotal();
   const [recommendedItems, setRecommendedItems] = useState([]);
   const [recommendedCategory, setRecommendedCategory] = useState("");
+  const lastItem = items.at(-1);
+  const lastProductId = lastItem?.product_id;
+  const lastProductName = lastItem?.name;
 
   const getItemPrice = (item) => {
     if (typeof item.unitPrice === "number") return item.unitPrice;
-    if (typeof item.price?.single === "number") return item.price.single;
-    if (typeof item.price?.platter === "number") return item.price.platter;
-    return 0;
+    return (getMenuVariants(item)[0]?.priceCents ?? 0) / 100;
   };
 
   useEffect(() => {
-    let isActive = true;
+    const controller = new AbortController();
 
     async function loadRecommendations() {
-      if (!items.length) {
-        if (isActive) {
-          setRecommendedItems([]);
-          setRecommendedCategory("");
-        }
+      if (!lastProductName) {
+        setRecommendedItems([]);
+        setRecommendedCategory("");
         return;
       }
 
       try {
-        const menuData = await getCachedMenu("/api/manifest.json");
+        const menuData = await getMenu({ signal: controller.signal });
         const categories = Object.keys(menuData).filter(
-          (key) => key.toLowerCase() !== "currency",
+          (key) => Array.isArray(menuData[key]),
         );
-        const lastItem = items[items.length - 1];
 
         let foundCategory = "";
         for (const category of categories) {
           const match = (menuData[category] || []).some(
-            (menuItem) => menuItem.name === lastItem.name,
+            (menuItem) =>
+              lastProductId
+                ? menuItem.id === lastProductId
+                : menuItem.name === lastProductName,
           );
           if (match) {
             foundCategory = category;
@@ -61,7 +63,7 @@ export default function CartPage() {
         }
 
         if (!foundCategory) {
-          if (isActive) {
+          if (!controller.signal.aborted) {
             setRecommendedItems([]);
             setRecommendedCategory("");
           }
@@ -70,13 +72,13 @@ export default function CartPage() {
 
         const candidates = menuData[foundCategory] || [];
 
-        if (isActive) {
+        if (!controller.signal.aborted) {
           setRecommendedItems(candidates.slice(0, 4));
           setRecommendedCategory(foundCategory);
         }
       } catch (error) {
-        console.error("Failed to load recommendations:", error);
-        if (isActive) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to load recommendations:", error);
           setRecommendedItems([]);
           setRecommendedCategory("");
         }
@@ -84,10 +86,8 @@ export default function CartPage() {
     }
 
     loadRecommendations();
-    return () => {
-      isActive = false;
-    };
-  }, [items]);
+    return () => controller.abort();
+  }, [lastProductId, lastProductName]);
 
   return (
     <>

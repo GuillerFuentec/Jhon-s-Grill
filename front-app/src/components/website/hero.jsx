@@ -1,5 +1,7 @@
 import React from "react";
-import { PhoneIcon } from "@heroicons/react/24/outline";
+import { HeroOrderButton } from "./hero-order-button";
+
+
 
 export function Hero() {
   return (
@@ -16,12 +18,8 @@ export function Hero() {
             Traditional flavors that take you straight to Mexico
           </p>
           <div className="flex flex-col md:flex-row justify-center gap-4">
-            <a
-              href="tel:+19727331439"
-              className="bg-amber-500 text-white hover:bg-amber-600 font-bold py-3 px-6 rounded-full text-lg flex items-center justify-center gap-2 transition"
-            >
-              <PhoneIcon className="w-5 h-5" /> Order now
-            </a>
+            <HeroOrderButton />
+
             <a
               href="#menu"
               className="bg-white text-black hover:bg-gray-100 font-bold py-3 px-6 rounded-full text-lg transition"
